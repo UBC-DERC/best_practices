@@ -15,10 +15,13 @@ To add a check, write the function and append a ``Check(...)`` instance
 to the ``CHECKS`` list at the bottom of this file.
 """
 
-import tomllib
 from pathlib import Path
 
+from licensecheck import checker, license_matrix
+from licensecheck.packageinforesolver import PackageInfoManager
+
 from best_practices.models import Check
+from best_practices.read_pyproject import read_pyproject
 
 _REFERENCE = "https://ubc-derc.github.io/derc_copier/copier/attribution/"
 _README = "https://ubc-derc.github.io/derc_copier/copier/attribution/readmes/"
@@ -61,7 +64,7 @@ def check_citation_exists(repo_root: Path) -> bool:
     return (repo_root / "CITATION.cff").is_file()
 
 
-def check_license_exists(repo_root: Path) -> bool:
+def check_license_exists_as_file(repo_root: Path) -> bool:
     """Return True if a licence file exists at the repository root.
 
     Without an explicit licence, software is legally "all rights reserved"
@@ -76,6 +79,63 @@ def check_license_exists(repo_root: Path) -> bool:
     """
     candidates = ["LICENSE", "LICENSE.md", "LICENSE.txt"]
     return any((repo_root / name).is_file() for name in candidates)
+
+
+def check_license_exists_in_pyproject(repo_root: Path) -> bool:
+    """Return True if a licence file exists at the repository root.
+
+    Without an explicit licence, software is legally "all rights reserved"
+    even when publicly visible. Any of the common naming conventions is
+    accepted: ``LICENSE``, ``LICENSE.md``, or ``LICENSE.txt``.
+
+    Args:
+        repo_root: Path to the root of the repository being evaluated.
+
+    Returns:
+        True if at least one recognised licence filename is present.
+    """
+    pyproject = read_pyproject(repo_root)
+    if pyproject is None:
+        return False
+    else:
+        project = pyproject.get("project")
+    if project is None:
+        return False
+    return project.get("license") is not None
+
+
+def check_license_has_no_conflicts(repo_root: Path) -> bool:
+    """Returns True if there are no license conflicts.
+
+    Sometimes package licenses can conflict. For example,
+    applying an overly restrictive license on something that is
+    meant to be reshared may result in a conflict. Here we look
+    at the packages that are loaded, and their licenses and then
+    return True/False if there is a conflict.
+
+    Args:
+      repo_root: Path to the root of the repository being evaluated.
+
+    Returns:
+      True if there are no license conflicts.
+    """
+    _REQ_FILES = ["requirements.txt", "pyproject.toml"]
+
+    pyproject = read_pyproject(repo_root)
+    if pyproject is None:
+        return False
+    else:
+        project = pyproject.get("project")
+    if project is None:
+        return False
+    incompatible = checker.check(
+        requirements_paths={str(repo_root / "pyproject.toml")},
+        groups=set(),
+        extras=set(),
+        this_license=license_matrix.licenseType(project.get("license")).pop(),
+        package_info_manager=PackageInfoManager(),
+    )
+    return not incompatible[0]
 
 
 def check_author_in_pyproject(repo_root: Path) -> bool:
@@ -94,12 +154,8 @@ def check_author_in_pyproject(repo_root: Path) -> bool:
     Returns:
         True if ``project.authors`` exists and contains at least one entry.
     """
-    pyproject = repo_root / "pyproject.toml"
-    if not pyproject.is_file():
-        return False
-    try:
-        data = tomllib.loads(pyproject.read_text(encoding="utf-8"))
-    except tomllib.TOMLDecodeError:
+    data = read_pyproject(repo_root)
+    if data is None:
         return False
     authors = data.get("project", {}).get("authors", [])
     return len(authors) > 0
@@ -147,11 +203,26 @@ CHECKS: list[Check] = [
         method=check_citation_exists,
     ),
     Check(
-        name="license_exists",
+        name="license_exists_as_file",
         description="A licence file (LICENSE, LICENSE.md, or LICENSE.txt) is present.",
         topic="attribution",
         reference=_REFERENCE,
-        method=check_license_exists,
+        method=check_license_exists_as_file,
+    ),
+    Check(
+        name="license_exists_in_pyproject",
+        description="A licence tag exists in the pyproject.toml.",
+        topic="attribution",
+        reference=_REFERENCE,
+        method=check_license_exists_in_pyproject,
+    ),
+    Check(
+        name="license_is_appropriate",
+        description="Is the applied license for the project free from conflicts.",
+        topic="attribution",
+        reference=_REFERENCE,
+        method=check_license_has_no_conflicts,
+        languages=["python"],
     ),
     Check(
         name="author_in_pyproject",
