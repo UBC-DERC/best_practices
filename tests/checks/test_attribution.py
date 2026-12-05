@@ -12,7 +12,7 @@ from pathlib import Path
 from best_practices.checks.attribution import (
     check_author_in_pyproject,
     check_citation_exists,
-    check_license_exists,
+    check_license_exists_as_file,
     check_orcid_in_citation,
     check_readme_exists,
 )
@@ -68,24 +68,24 @@ def test_citation_exists_fails(tmp_path: Path) -> None:
 def test_license_exists_passes_LICENSE(tmp_path: Path) -> None:
     """Plain 'LICENSE' file should satisfy the check."""
     (tmp_path / "LICENSE").write_text("MIT License\n")
-    assert check_license_exists(tmp_path) is True
+    assert check_license_exists_as_file(tmp_path) is True
 
 
 def test_license_exists_passes_LICENSE_md(tmp_path: Path) -> None:
     """'LICENSE.md' should satisfy the check."""
     (tmp_path / "LICENSE.md").write_text("# MIT License\n")
-    assert check_license_exists(tmp_path) is True
+    assert check_license_exists_as_file(tmp_path) is True
 
 
 def test_license_exists_passes_LICENSE_txt(tmp_path: Path) -> None:
     """'LICENSE.txt' should satisfy the check."""
     (tmp_path / "LICENSE.txt").write_text("MIT License\n")
-    assert check_license_exists(tmp_path) is True
+    assert check_license_exists_as_file(tmp_path) is True
 
 
 def test_license_exists_fails(tmp_path: Path) -> None:
     """A directory with no licence file should fail."""
-    assert check_license_exists(tmp_path) is False
+    assert check_license_exists_as_file(tmp_path) is False
 
 
 # ---------------------------------------------------------------------------

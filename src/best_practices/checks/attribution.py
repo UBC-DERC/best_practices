@@ -128,6 +128,10 @@ def check_license_has_no_conflicts(repo_root: Path) -> bool:
         project = pyproject.get("project")
     if project is None:
         return False
+    project_dep = project.get("dependencies", {})
+    if len(project_dep) == 0:
+        # There are no dependencies yet, so we have no conflicts.
+        return True
     incompatible = checker.check(
         requirements_paths={str(repo_root / "pyproject.toml")},
         groups=set(),

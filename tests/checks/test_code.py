@@ -52,12 +52,15 @@ def test_ruff_configured_false(tmp_path: Path) -> None:
     assert check_ruff_configured(repo_root=tmp_path) is False
 
 
+# ---------------------------------------------------------------------------
+# check_pypi_delays
+# ---------------------------------------------------------------------------
+
+
 def test_pypi_delays_true(tmp_path: Path) -> None:
     """Is there a tools entry for ruff?"""
     (tmp_path / "pyproject.toml").write_text(
-        data="[project]\nname='banana'\n[tool.ruff]\nexclude=['data','assets','docs']\n[tool.uv]\nexclude-newer = "
-        "7 days"
-        ""
+        data="[project]\nname='banana'\n[tool.ruff]\nexclude=['data','assets','docs']\n[tool.uv]\nexclude-newer = '7-days'"
     )
     assert check_pypi_delays(repo_root=tmp_path) is True
 

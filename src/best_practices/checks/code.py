@@ -104,7 +104,7 @@ CHECKS: list[Check] = [
     Check(
         name="pypi_delays",
         description="Does pyproject ensure there's been a reasonable delay since package publishing?",
-        topic="code",
+        topic="building",
         reference=_REFERENCE,
         method=check_pypi_delays,
         languages=["python"],
