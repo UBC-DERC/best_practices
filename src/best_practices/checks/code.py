@@ -61,6 +61,29 @@ def check_ruff_configured(repo_root: Path) -> bool:
     return pyproj_ruff_check or ruff_config
 
 
+def check_pypi_delays(repo_root: Path) -> bool:
+    """Return True if pyproject delays package adoption.
+
+    Args:
+        repo_root: Path to the root of the repository being evaluated.
+
+    Returns:
+        bool: Returns True if there is a ``exclude-newer`` key in pyroject.
+    """
+    pyproject = repo_root / "pyproject.toml"
+
+    if pyproject.is_file():
+        try:
+            data: dict[str, Any] = tomllib.loads(pyproject.read_text(encoding="utf-8"))
+            pyproj_tool = data.get("tool", {})
+        except tomllib.TOMLDecodeError:
+            return False
+    else:
+        return False
+    uv_settings = pyproj_tool.get("uv", {})
+    return uv_settings.get("exclude-newer", {}) is not None
+
+
 CHECKS: list[Check] = [
     Check(
         name="pyproject_exists",
@@ -76,6 +99,14 @@ CHECKS: list[Check] = [
         topic="building",
         reference=_REFERENCE,
         method=check_ruff_configured,
+        languages=["python"],
+    ),
+    Check(
+        name="pypi_delays",
+        description="Does pyproject ensure there's been a reasonable delay since package publishing?",
+        topic="code",
+        reference=_REFERENCE,
+        method=check_pypi_delays,
         languages=["python"],
     ),
 ]

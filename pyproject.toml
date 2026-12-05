@@ -101,3 +101,5 @@ skip_empty = true
 [tool.uv.build-backend]
 module-name = "best_practices"
 
+[tool.uv]
+exclude-newer = "7 days"
