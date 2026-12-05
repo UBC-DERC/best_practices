@@ -10,6 +10,7 @@ would be required by a dependent check — are tested separately.
 from pathlib import Path
 
 from best_practices.checks.code import (
+    check_no_pickle_files,
     check_pypi_delays,
     check_pyproject_exists,
     check_ruff_configured,
@@ -71,3 +72,19 @@ def test_pypi_delays_false(tmp_path: Path) -> None:
         data="[project]\nname='banana'\n[tool.ruff]\nexclude=['data','assets','docs']\n[tool.uv]\nopen-tag = '7-days'"
     )
     assert check_pypi_delays(repo_root=tmp_path) is False
+
+
+# Test for pickle files
+
+
+def test_no_pickle_true(tmp_path: Path) -> None:
+    """If there's no pickle file then we should return a true."""
+    assert check_no_pickle_files(tmp_path) is True
+
+
+def test_no_pickle_with_pkl_is_false(tmp_path: Path) -> None:
+    """If we create a pickle file we should detect it."""
+    (tmp_path / "pickle.pickle").write_text(
+        data="[project]\nname='banana'\n[tool.ruff]\nexclude=['data','assets','docs']\n[tool.uv]\nopen-tag = '7-days'"
+    )
+    assert check_no_pickle_files(tmp_path) is False

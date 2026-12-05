@@ -74,6 +74,23 @@ def check_pypi_delays(repo_root: Path) -> bool:
     return len(uv_settings.get("exclude-newer", {})) > 0
 
 
+def check_no_pickle_files(repo_root: Path) -> bool:
+    """Check for pickle files in the repository.
+
+    Args:
+      repo_root: Path to the root of the repository being evaluated.
+
+    Returns:
+        bool: Returns True if there is a ``exclude-newer`` key in pyroject.
+    """
+    files = [
+        i
+        for i in repo_root.rglob("*")
+        if i.suffix in [".pkl", ".pickle", ".pcl", ".pck"]
+    ]
+    return len(files) == 0
+
+
 CHECKS: list[Check] = [
     Check(
         name="pyproject_exists",
@@ -97,6 +114,14 @@ CHECKS: list[Check] = [
         topic="building",
         reference=_REFERENCE,
         method=check_pypi_delays,
+        languages=["python"],
+    ),
+    Check(
+        name="no_pickle_files",
+        description="Pickle files are commonly used but represent potential security risks.",
+        topic="building",
+        reference=_REFERENCE,
+        method=check_no_pickle_files,
         languages=["python"],
     ),
 ]

@@ -219,6 +219,7 @@ CHECKS: list[Check] = [
         description="A licence tag exists in the pyproject.toml.",
         topic="attribution",
         reference=_REFERENCE,
+        languages=["python"],
         method=check_license_exists_in_pyproject,
     ),
     Check(
