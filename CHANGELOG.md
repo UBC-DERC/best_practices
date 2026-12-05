@@ -6,6 +6,137 @@ The format is inspired by [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 
 ---
 
+## [Unreleased]
+
+Changes on `develop` since v26.11. **17 checks** (up from 14): attribution 7,
+community 4, organization 3, building 3. Python projects will see their score
+out of a larger total, so a lower percentage does not mean the project got
+worse.
+
+### Added
+
+**Checks — Attribution**
+
+- `license_exists_in_pyproject` — `pyproject.toml` declares a `license`.
+- `license_is_appropriate` (Python) — uses
+  [`licensecheck`](https://github.com/FHPythonUtils/LicenseCheck) to check
+  that the project's licence is compatible with the licences of its
+  dependencies. Passes when the project has no dependencies. Looks up
+  dependency licences on PyPI, so it needs network access.
+
+**Checks — Building**
+
+- `pypi_delays` (Python) — `pyproject.toml` sets `exclude-newer` under
+  `[tool.uv]`, so newly published packages are only installed after a delay.
+
+**Internals**
+
+- `read_pyproject()` (`best_practices.read_pyproject`) — one shared, cached
+  function for reading `pyproject.toml`, used by the attribution checks.
+- New runtime dependency: `licensecheck`.
+
+**Project setup**
+
+- `.python-version` pins development to Python 3.14.
+- `[tool.uv] exclude-newer = "7 days"` for this project's own dependencies.
+
+### Changed
+
+- The `license_exists` check is renamed `license_exists_as_file` (the function
+  is now `check_license_exists_as_file`). Anything that reads results by check
+  name needs updating.
+- `check_author_in_pyproject` uses `read_pyproject()`.
+- Pre-commit: the `ty` hook runs `.venv/bin/ty check`, so it works from Git
+  GUI clients that don't load the shell `PATH`. The `ruff-pre-commit` version
+  now matches the locked ruff version.
+- `[project.urls]` now point to `UBC-DERC/best_practices` (they were
+  `<org>` placeholders).
+
+---
+
+## [26.11] – 2026-11-30
+
+**Drafted with Claude Opus 5.5 from the git history between the 26.10
+CHANGELOG and the `v26.11` tag.**
+
+This release renames the package for PyPI, adds a GitHub Action, and starts
+the Building topic. **14 checks**: attribution 5, community 4,
+organization 3, building 2.
+
+### ⚠ Breaking changes
+
+- The package is now published as **`derc-best-practices`** (it was
+  `best_practices`), and the command is now **`derc-best-practices`** (it was
+  `best-practices`). The Python import name is still `best_practices`.
+
+### Added
+
+**GitHub Action**
+
+- `action.yml` — a composite action that installs `uv` and runs the tool.
+  Inputs: `path`, `fail-under`, `output` and `badge`. Use it in a workflow
+  with `uses: UBC-DERC/best_practices@v26.11`.
+
+**Checks — Building** (first checks in this topic; Python only)
+
+- `pyproject_exists` — a `pyproject.toml` file is at the repository root
+  (moved here from Attribution).
+- `ruff_is_configured` — ruff is configured in `pyproject.toml`
+  (`[tool.ruff]`), `ruff.toml` or `.ruff.toml`.
+
+**Documentation**
+
+- A "Reference" page (`docs/reference.md`) built from the check docstrings
+  with `mkdocstrings`.
+- README and CONTRIBUTING guide rewritten and expanded.
+- A `docs` dependency group for building the documentation site.
+
+**Continuous integration**
+
+- Tests run on Python 3.11, 3.12, 3.13, 3.14 and 3.15.
+- A separate job runs `ruff check`, `ruff format --check` and `ty check`.
+- A `badge` job on `main` runs the tool on this repository.
+- CI also runs on pushes and pull requests to `develop`.
+
+**Project setup**
+
+- `.pre-commit-config.yaml` with ruff (check and format) and `ty`.
+- PyPI metadata: keywords, classifiers, project URLs and `license-files`.
+
+### Changed
+
+- Supports Python 3.11 and later (it was 3.12 and later).
+- Guidance links now go to topic pages in the `derc_copier` documentation,
+  not the general `/features/` page: attribution (with separate README and
+  CITATION pages), community and building. Organization checks still use
+  `/features/`.
+- More ruff rules are on: import sorting (`I`), pyupgrade (`UP`), bugbear
+  (`B`) and pytest style (`PT`).
+- Coverage only measures the `best_practices` package.
+- Build backend updated to `uv_build` 0.13.
+- `CITATION.cff` and `mkdocs.yaml` now point to this repository (they pointed
+  to `derc_copier`).
+- All modules reformatted with `ruff format`.
+
+### Removed
+
+- `pyproject_exists` is no longer an Attribution check (moved to Building).
+
+### Known issues
+
+These were found after release:
+
+- `action.yml` runs the latest PyPI release, not the tagged version, and
+  puts inputs directly into the shell command.
+- The CI `badge` job creates the badge file but doesn't commit it, so the
+  README badge doesn't display yet.
+- The version in `pyproject.toml` is still `26.10`, and the version in
+  `CITATION.cff` is `26.10.21`.
+- `mkdocs.yaml` lost its `site_description` key. The description text is
+  joined onto the end of `site_url`.
+
+---
+
 ## [26.10] – 2026-10-14
 
 **Generated using Claude Sonnet 5.5 based on existing git history**

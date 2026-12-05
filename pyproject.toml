@@ -35,11 +35,11 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/<org>/best_practices"
-Repository = "https://github.com/<org>/best_practices"
-Issues = "https://github.com/<org>/best_practices/issues"
-Changelog = "https://github.com/<org>/best_practices/blob/main/CHANGELOG.md"
-Funding = "https://github.com/<org>/best_practices#funding"
+Homepage = "https://github.com/UBC-DERC/best_practices"
+Repository = "https://github.com/UBC-DERC/best_practices"
+Issues = "https://github.com/UBC-DERC/best_practices/issues"
+Changelog = "https://github.com/UBC-DERC/best_practices/blob/main/CHANGELOG.md"
+Funding = "https://github.com/UBC-DERC/best_practices#funding"
 
 [project.scripts]
 derc-best-practices = "best_practices.cli:main"

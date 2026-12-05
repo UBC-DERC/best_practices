@@ -13,11 +13,11 @@ To add a check, write the function and append a ``Check(...)`` instance
 to the ``CHECKS`` list at the bottom of this file.
 """
 
-import tomllib
 from pathlib import Path
 from typing import Any
 
 from best_practices.models import Check
+from best_practices.read_pyproject import read_pyproject
 
 _REFERENCE = "https://ubc-derc.github.io/derc_copier/copier/building/"
 
@@ -46,18 +46,14 @@ def check_ruff_configured(repo_root: Path) -> bool:
     Returns:
         True if ``ruff`` is included in a requirements or pyproject.toml file.
     """
-    pyproject = repo_root / "pyproject.toml"
     ruff_config: bool = (repo_root / "ruff.toml").is_file() or (
         repo_root / ".ruff.toml"
     ).is_file()
-    if pyproject.is_file():
-        try:
-            data: dict[str, Any] = tomllib.loads(pyproject.read_text(encoding="utf-8"))
-            pyproj_ruff_check: bool = "ruff" in data.get("tool", {})
-        except tomllib.TOMLDecodeError:
-            return False
-    else:
+    pyproject: dict[str, Any] | None = read_pyproject(repo_root)
+    if pyproject is None:
         pyproj_ruff_check = False
+    else:
+        pyproj_ruff_check: bool = "ruff" in pyproject.get("tool", {})
     return pyproj_ruff_check or ruff_config
 
 
@@ -70,16 +66,10 @@ def check_pypi_delays(repo_root: Path) -> bool:
     Returns:
         bool: Returns True if there is a ``exclude-newer`` key in pyroject.
     """
-    pyproject = repo_root / "pyproject.toml"
-
-    if pyproject.is_file():
-        try:
-            data: dict[str, Any] = tomllib.loads(pyproject.read_text(encoding="utf-8"))
-            pyproj_tool = data.get("tool", {})
-        except tomllib.TOMLDecodeError:
-            return False
-    else:
+    pyproject = read_pyproject(repo_root)
+    if pyproject is None:
         return False
+    pyproj_tool = pyproject.get("tool", {})
     uv_settings = pyproj_tool.get("uv", {})
     return len(uv_settings.get("exclude-newer", {})) > 0
 

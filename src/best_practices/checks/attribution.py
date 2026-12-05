@@ -16,6 +16,7 @@ to the ``CHECKS`` list at the bottom of this file.
 """
 
 from pathlib import Path
+from typing import Any
 
 from licensecheck import checker, license_matrix
 from licensecheck.packageinforesolver import PackageInfoManager
@@ -94,7 +95,7 @@ def check_license_exists_in_pyproject(repo_root: Path) -> bool:
     Returns:
         True if at least one recognised licence filename is present.
     """
-    pyproject = read_pyproject(repo_root)
+    pyproject: dict[str, Any] | None = read_pyproject(repo_root)
     if pyproject is None:
         return False
     else:
