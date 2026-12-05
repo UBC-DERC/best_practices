@@ -81,7 +81,7 @@ def check_pypi_delays(repo_root: Path) -> bool:
     else:
         return False
     uv_settings = pyproj_tool.get("uv", {})
-    return uv_settings.get("exclude-newer", {}) is not None
+    return len(uv_settings.get("exclude-newer", {})) > 0
 
 
 CHECKS: list[Check] = [

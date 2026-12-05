@@ -13,6 +13,7 @@ from best_practices.checks.attribution import (
     check_author_in_pyproject,
     check_citation_exists,
     check_license_exists_as_file,
+    check_license_has_no_conflicts,
     check_orcid_in_citation,
     check_readme_exists,
 )
@@ -86,6 +87,16 @@ def test_license_exists_passes_LICENSE_txt(tmp_path: Path) -> None:
 def test_license_exists_fails(tmp_path: Path) -> None:
     """A directory with no licence file should fail."""
     assert check_license_exists_as_file(tmp_path) is False
+
+
+#
+# Check license has no conflicts
+#
+
+
+def test_license_has_no_conflicts_with_empty_dependencies(minimal_repo: Path) -> None:
+    """A project with no dependencies should pass all the same."""
+    assert check_license_has_no_conflicts(minimal_repo) is True
 
 
 # ---------------------------------------------------------------------------
